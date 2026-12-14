@@ -1,0 +1,27 @@
+name: Kernel devon (etapa 1)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dependencias
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential bc bison flex \
+            libssl-dev libelf-dev cpio file clang lld llvm curl git busybox-static
+      - name: Compilar
+        run: ./build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: boot-devon
+          path: out
