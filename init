@@ -1,0 +1,45 @@
+#!/bin/busybox sh
+/bin/busybox mkdir -p /proc /sys /dev /tmp /etc /sbin /usr/bin /usr/sbin
+/bin/busybox --install -s
+export PATH=/bin:/sbin:/usr/bin:/usr/sbin
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+mount -t devtmpfs devtmpfs /dev 2>/dev/null
+mkdir -p /dev/pts /sys/kernel/config
+mount -t devpts devpts /dev/pts
+mount -t configfs configfs /sys/kernel/config
+
+log() { echo "devon: $*" >/dev/kmsg; }
+log "init listo, kernel $(uname -r)"
+
+i=0
+while [ -z "$(ls /sys/class/udc)" ] && [ $i -lt 30 ]; do sleep 1; i=$((i+1)); done
+
+G=/sys/kernel/config/usb_gadget/g1
+mkdir -p $G/strings/0x409 $G/configs/c.1 $G/functions/ecm.usb0 $G/functions/acm.usb0
+echo 0x1d6b >$G/idVendor
+echo 0x0104 >$G/idProduct
+echo devon >$G/strings/0x409/serialnumber
+echo "Moto G32 debug" >$G/strings/0x409/product
+ln -s $G/functions/ecm.usb0 $G/configs/c.1/
+ln -s $G/functions/acm.usb0 $G/configs/c.1/
+
+udc=$(ls /sys/class/udc | head -n 1)
+if [ -n "$udc" ] && echo "$udc" >$G/UDC; then
+	ifname=$(cat $G/functions/ecm.usb0/ifname)
+	ifconfig "$ifname" 172.16.42.1 netmask 255.255.255.0 up
+	printf '%s\n' "start 172.16.42.2" "end 172.16.42.2" "interface $ifname" \
+		"lease_file /tmp/leases" "option subnet 255.255.255.0" >/etc/udhcpd.conf
+	touch /tmp/leases
+	udhcpd /etc/udhcpd.conf
+	telnetd -l /bin/sh
+	setsid sh -c 'while :; do sh </dev/ttyGS0 >/dev/ttyGS0 2>&1; sleep 1; done' &
+	log "USB OK: telnet 172.16.42.1"
+else
+	log "USB no disponible"
+fi
+
+while :; do
+	log "sigo vivo, uptime $(cut -d' ' -f1 /proc/uptime) s"
+	sleep 10
+done
