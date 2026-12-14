@@ -101,6 +101,12 @@
 			regulator-min-microvolt = <3080000>;
 			regulator-max-microvolt = <3232000>;
 		};
+
+		/* Lo pide el nodo camss de sm6225.dtsi */
+		pm6125_l18: l18 {
+			regulator-min-microvolt = <1232000>;
+			regulator-max-microvolt = <1232000>;
+		};
 	};
 };
 
