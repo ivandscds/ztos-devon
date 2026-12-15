@@ -40,11 +40,15 @@ CONFIG_CMDLINE="console=tty0 consoleblank=0 loglevel=7 printk.devkmsg=on clk_ign
 CONFIG_CMDLINE_FROM_BOOTLOADER=y
 CONFIG_DEBUG_INFO_NONE=y
 CONFIG_USB_CONFIGFS_RNDIS=y
+CONFIG_SPI_SPIDEV=y
+CONFIG_INPUT_UINPUT=y
 CONFIG_INITRAMFS_SOURCE="$WORK/initramfs.list"
 CFG
 "$SRC/scripts/kconfig/merge_config.sh" -m -O "$KOUT" "$KOUT/.config" "$WORK/devon.config"
 $KMAKE olddefconfig
 grep -q "^CONFIG_USB_CONFIGFS_RNDIS=y" "$KOUT/.config" || { echo "RNDIS no quedo activado"; exit 1; }
+grep -q "^CONFIG_SPI_SPIDEV=y" "$KOUT/.config" || { echo "SPIDEV no quedo activado"; exit 1; }
+grep -q "^CONFIG_INPUT_UINPUT=y" "$KOUT/.config" || { echo "UINPUT no quedo activado"; exit 1; }
 $KMAKE -j"$(nproc)" Image qcom/sm6225-motorola-devon.dtb
 
 clang --target=aarch64-linux-gnu -c "$REF/shim/start.S" -o "$WORK/shim.o"

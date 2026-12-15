@@ -169,3 +169,28 @@
 	vdda-pll-max-microamp = <18300>;
 	status = "okay";
 };
+
+/*
+ * Etapa A del tactil: bus SPI del sensor (Ilitek en el ILI7807S) expuesto como
+ * /dev/spidev0.0. SPI0 = QUP SE0 (spi@4a80000), pines gpio0-3, modo 3, ~6 MHz.
+ * IRQ = gpio80 (flanco descendente), reset = gpio86: NO se toca el reset desde
+ * aca, porque el chip tambien maneja la pantalla.
+ */
+&qupv3_id_0 {
+	status = "okay";
+};
+
+&spi0 {
+	/* geni solo acepta 19.2 o 32 MHz en el reloj del SE */
+	assigned-clocks = <&gcc GCC_QUPV3_WRAP0_S0_CLK>;
+	assigned-clock-rates = <19200000>;
+	status = "okay";
+
+	touch@0 {
+		compatible = "rohm,dh2228fv"; /* truco: hace que el kernel cree spidev */
+		reg = <0>;
+		spi-max-frequency = <6000000>;
+		spi-cpha;
+		spi-cpol;
+	};
+};
