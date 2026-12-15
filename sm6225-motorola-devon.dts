@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-only
 /*
  * Motorola Moto G32 (devon), etapa 1: framebuffer, USB (device) y botones.
- * UFS queda deshabilitado a proposito: no se toca el almacenamiento.
+ * Etapa 2: UFS habilitado; el init solo lista las particiones.
  * Reguladores USB tomados de la placa tapas (mismo PMIC).
  */
 /dts-v1/;
@@ -102,10 +102,24 @@
 			regulator-max-microvolt = <3232000>;
 		};
 
+		/* UFS VCCQ2 */
+		pm6125_l11: l11 {
+			regulator-min-microvolt = <1800000>;
+			regulator-max-microvolt = <1800000>;
+			regulator-allow-set-load;
+		};
+
 		/* Lo pide el nodo camss de sm6225.dtsi */
 		pm6125_l18: l18 {
 			regulator-min-microvolt = <1232000>;
 			regulator-max-microvolt = <1232000>;
+		};
+
+		/* UFS VCC */
+		pm6125_l24: l24 {
+			regulator-min-microvolt = <2950000>;
+			regulator-max-microvolt = <2960000>;
+			regulator-allow-set-load;
 		};
 	};
 };
@@ -137,4 +151,21 @@
 		bias-pull-up;
 		input-enable;
 	};
+};
+
+/* Almacenamiento: valores verificados contra el DTB original de este G32 */
+&ufs_mem_hc {
+	vcc-supply = <&pm6125_l24>;
+	vcc-max-microamp = <800000>;
+	vccq2-supply = <&pm6125_l11>;
+	vccq2-max-microamp = <800000>;
+	status = "okay";
+};
+
+&ufs_mem_phy {
+	vdda-phy-supply = <&pm6125_l4>;
+	vdda-phy-max-microamp = <85700>;
+	vdda-pll-supply = <&pm6125_l18>;
+	vdda-pll-max-microamp = <18300>;
+	status = "okay";
 };

@@ -52,15 +52,27 @@ else
 	log "USB no disponible"
 fi
 
+# Etapa 2: marcar los discos como solo lectura y listarlos, sin montar nada
+sleep 5
+for d in /dev/sd*; do [ -b "$d" ] && blockdev --setro "$d"; done
+cat >/bin/particiones <<'P'
+#!/bin/sh
+for b in /sys/class/block/sd*; do
+	echo "${b##*/} $(sed -n 's/^PARTNAME=//p' $b/uevent) $(( $(cat $b/size) / 2048 ))MiB ro=$(cat $b/ro)"
+done
+P
+chmod 755 /bin/particiones
+log "discos UFS: $(ls /sys/block | grep -c '^sd')"
+
 mkdir -p /sys/kernel/debug
 mount -t debugfs debugfs /sys/kernel/debug
 
 # Diagnostico en pantalla, para sacarle una foto
 while :; do
 	log "===== uptime $(cut -d' ' -f1 /proc/uptime) s ====="
-	dmesg | grep -iE "dwc3|hsphy|4e00000|1613000|udc|gadget" | grep -v "devon:" | tail -n 12 |
+	dmesg | grep -iE "dwc3|hsphy|4e00000|1613000|udc|gadget|ufs" | grep -v "devon:" | tail -n 12 |
 		while read -r l; do log "K $l"; done
-	grep -iE "usb|phy|4e|1613" /sys/kernel/debug/devices_deferred |
+	grep -iE "usb|phy|4e|1613|ufs|4804" /sys/kernel/debug/devices_deferred |
 		while read -r l; do log "DEFERRED $l"; done
 	log "UDC: $(ls /sys/class/udc)"
 	log "ESTADO: $(cat /sys/class/udc/*/state 2>/dev/null)"
