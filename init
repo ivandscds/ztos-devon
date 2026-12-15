@@ -46,7 +46,7 @@ buscar_userdata() {
 n=0
 while [ -z "$(buscar_userdata)" ] && [ $n -lt 30 ]; do sleep 1; n=$((n+1)); done
 part=$(buscar_userdata)
-if [ -n "$part" ] && blkid "/dev/$part" | grep -q 'LABEL="archroot"'; then
+if [ -n "$part" ] && [ "$(dd if=/dev/$part bs=1 skip=1144 count=8 2>/dev/null)" = archroot ]; then
 	disco=${part%%[0-9]*}
 	blockdev --setrw "/dev/$disco"
 	blockdev --setrw "/dev/$part"
@@ -61,6 +61,8 @@ if [ -n "$part" ] && blkid "/dev/$part" | grep -q 'LABEL="archroot"'; then
 		exec switch_root /newroot /sbin/init
 	fi
 	log "no se pudo montar $part"
+else
+	log "no encontre archroot en userdata ($part)"
 fi
 
 udc=$(ls /sys/class/udc | head -n 1)
