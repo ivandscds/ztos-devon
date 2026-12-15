@@ -60,3 +60,4 @@ python3 "$REF/scripts/mkbootimg.py" --header_version 3 \
 	--output "$OUT/boot-devon.img"
 cp "$KOUT/$DTS/sm6225-motorola-devon.dtb" "$KOUT/.config" "$OUT/"
 ls -l "$OUT"
+sudo sh "$ROOT/rootfs.sh"
